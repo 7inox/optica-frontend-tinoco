@@ -1,0 +1,15 @@
+<section class="page-heading"><div><p class="eyebrow">INVENTARIO</p><h1>Catálogo de monturas</h1><p>Consulta las monturas, filtra por línea y revisa el stock disponible.</p></div><a class="button primary" routerLink="/monturas/nuevo">+ Nueva montura</a></section>
+<section class="panel toolbar" aria-label="Filtros de monturas">
+  <div class="field"><label for="linea">Línea</label><select id="linea" [(ngModel)]="lineaId" (ngModelChange)="filtrar()"><option value="">Todas las líneas</option>@for(c of lineas();track c.id){<option [value]="c.id">{{c.nombre}}</option>}</select></div>
+  <div class="stock-filter"><div class="field"><label for="minimo">Stock menor que</label><input id="minimo" type="number" [(ngModel)]="minimo" min="1" max="100" step="1"></div><button class="button secondary" (click)="verStock()">Ver stock bajo</button></div>
+  @if(modoStock){<button class="button quiet" (click)="filtrar()">Ver catálogo completo</button>}
+</section>
+@if(error()){<div class="alert danger" role="alert">{{error()}}</div>}
+@if(mensaje()){<div class="alert success" role="status">{{mensaje()}}</div>}
+<section class="panel"><div class="table-heading"><h2>{{modoStock ? 'Monturas con stock bajo' : 'Monturas registradas'}}</h2><span class="badge">{{monturas().length}} {{monturas().length === 1 ? 'montura' : 'monturas'}}</span></div>
+@if(cargando()){<p class="empty" role="status">Cargando monturas…</p>}@else{
+<div class="table-scroll"><table><thead><tr><th>Código</th><th>Modelo</th><th>Línea</th><th>Material</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@for(p of monturas();track p.id){<tr [class.low-stock]="p.stock < 10" [class.inactive]="!p.activo"><td class="code">{{p.codigo}}</td><td class="model-name">{{p.modelo}}</td><td>{{p.lineaNombre}}</td><td>{{p.material}}</td><td class="nowrap">{{p.precio | currency:'PEN':'S/ ':'1.2-2'}}</td><td><span [class.stock-warning]="p.stock < 10">{{p.stock}}</span></td><td><span class="badge" [class.muted]="!p.activo">{{p.activo ? 'Activo' : 'Inactivo'}}</span></td><td><div class="row-actions"><a [routerLink]="['/monturas',p.id,'editar']">Editar</a><button class="text-danger" [disabled]="!p.activo || enviando() !== null" (click)="darDeBaja(p)">{{enviando()===p.id ? 'Enviando…' : 'Dar de baja'}}</button></div></td></tr>}
+@empty{<tr><td colspan="8" class="empty">No hay monturas para esta consulta.</td></tr>}
+</tbody></table></div>}
+<div class="table-note"><span class="legend-dot"></span> Las filas resaltadas indican monturas con stock menor a 10.</div></section>
